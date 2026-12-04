@@ -8,7 +8,7 @@ import {
   Clock,
   Mic,
   PackageCheck,
-  QrCode,
+  ScanLine,
   ShoppingBag,
 } from 'lucide-react';
 import { GROUNDED_SPRING, TAP_SCALE } from '@/lib/motion';
@@ -35,6 +35,7 @@ export function OverviewView() {
     setActiveTab,
     setExpiryFilter,
     pullBatch,
+    markPrioritySale,
     toggleRestockOrder,
     updatePatientHoldStatus,
     toggleActionDone,
@@ -57,14 +58,14 @@ export function OverviewView() {
 
   const windowStats = useMemo(() => {
     const activeBatches = batches.filter((b) => b.status !== 'pulled');
-    const under30 = activeBatches.filter(
-      (b) => getExpiryBucket(b.expiryDate) === 'under30'
+    const win90to120 = activeBatches.filter(
+      (b) => getExpiryBucket(b.expiryDate) === '90to120'
     );
-    const mid30to60 = activeBatches.filter(
-      (b) => getExpiryBucket(b.expiryDate) === '30to60'
-    );
-    const far60to90 = activeBatches.filter(
+    const win60to90 = activeBatches.filter(
       (b) => getExpiryBucket(b.expiryDate) === '60to90'
+    );
+    const winUnder60 = activeBatches.filter(
+      (b) => getExpiryBucket(b.expiryDate) === 'under60'
     );
 
     const calc = (list: typeof activeBatches) => ({
@@ -75,38 +76,41 @@ export function OverviewView() {
       ),
     });
 
-    const u = calc(under30);
-    const m = calc(mid30to60);
-    const f = calc(far60to90);
-    const maxVal = Math.max(u.value, m.value, f.value, 1);
+    const w1 = calc(win90to120);
+    const w2 = calc(win60to90);
+    const w3 = calc(winUnder60);
+    const maxVal = Math.max(w1.value, w2.value, w3.value, 1);
 
     return [
       {
-        key: 'under30' as const,
-        label: t.overview.windowUnder30,
-        count: u.count,
-        value: u.value,
-        pct: Math.max(18, Math.round((u.value / maxVal) * 100)),
-        badgeClass: 'bg-urgent-bg text-urgent-fg',
-        barClass: 'bg-urgent-fg',
+        key: '90to120' as const,
+        rangeLabel: t.overview.window90to120,
+        statusLabel: t.overview.window90to120Label,
+        count: w1.count,
+        value: w1.value,
+        pct: Math.max(18, Math.round((w1.value / maxVal) * 100)),
+        badgeClass: 'bg-fern-100 text-fern-700',
+        barClass: 'bg-fern-700',
       },
       {
-        key: '30to60' as const,
-        label: t.overview.window30to60,
-        count: m.count,
-        value: m.value,
-        pct: Math.max(18, Math.round((m.value / maxVal) * 100)),
+        key: '60to90' as const,
+        rangeLabel: t.overview.window60to90,
+        statusLabel: t.overview.window60to90Label,
+        count: w2.count,
+        value: w2.value,
+        pct: Math.max(18, Math.round((w2.value / maxVal) * 100)),
         badgeClass: 'bg-warn-bg text-warn-fg',
         barClass: 'bg-warn-fg',
       },
       {
-        key: '60to90' as const,
-        label: t.overview.window60to90,
-        count: f.count,
-        value: f.value,
-        pct: Math.max(18, Math.round((f.value / maxVal) * 100)),
-        badgeClass: 'bg-warn-bg text-warn-fg',
-        barClass: 'bg-fern-500',
+        key: 'under60' as const,
+        rangeLabel: t.overview.windowUnder60,
+        statusLabel: t.overview.windowUnder60Label,
+        count: w3.count,
+        value: w3.value,
+        pct: Math.max(18, Math.round((w3.value / maxVal) * 100)),
+        badgeClass: 'bg-urgent-bg text-urgent-fg',
+        barClass: 'bg-urgent-fg',
       },
     ];
   }, [batches, t]);
@@ -117,12 +121,13 @@ export function OverviewView() {
         .filter(
           (b) =>
             b.status === 'active' &&
-            getExpiryBucket(b.expiryDate) === 'under30'
+            getExpiryBucket(b.expiryDate) !== 'safe'
         )
         .sort(
           (a, b) =>
             getDaysToExpiry(a.expiryDate) - getDaysToExpiry(b.expiryDate)
-        ),
+        )
+        .slice(0, 5),
     [batches]
   );
 
@@ -168,7 +173,7 @@ export function OverviewView() {
               onClick={() => openQuickSheet('scan')}
               className="inline-flex items-center gap-2 rounded-[8px] bg-fern-700 hover:bg-fern-500 text-white px-4 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
             >
-              <QrCode className="w-4 h-4" />
+              <ScanLine className="w-4 h-4" />
               <span>{t.quickSheet.tabScanBill}</span>
             </motion.button>
             <motion.button
@@ -248,9 +253,11 @@ export function OverviewView() {
             >
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span
-                  className={`inline-flex items-center rounded-[8px] px-2.5 py-1 text-xs font-semibold ${win.badgeClass}`}
+                  className={`inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-xs font-semibold ${win.badgeClass}`}
                 >
-                  {win.label}
+                  <span className="tabular-nums">{win.rangeLabel}</span>
+                  <span>·</span>
+                  <span>{win.statusLabel}</span>
                 </span>
                 <span className="text-xs text-ink-muted tabular-nums">
                   {formatNumber(win.count, lang)} {t.units.batches}
@@ -319,11 +326,22 @@ export function OverviewView() {
             </div>
           )}
 
-          {/* Expiring Batches to Pull */}
+          {/* Expiring & Clearance Batches */}
           {showExpiring &&
             expiringPullItems.map((batch) => {
               const days = getDaysToExpiry(batch.expiryDate);
-              const done = completedActionIds.includes(`pull-${batch.id}`);
+              const bucket = getExpiryBucket(batch.expiryDate);
+              const isClearance = bucket === 'under60';
+              const isUrgentCutoff = bucket === '60to90';
+              const done =
+                completedActionIds.includes(`pull-${batch.id}`) ||
+                completedActionIds.includes(`priority-${batch.id}`);
+              const badgeStyle = isClearance
+                ? 'bg-urgent-bg text-urgent-fg'
+                : isUrgentCutoff
+                  ? 'bg-warn-bg text-warn-fg'
+                  : 'bg-fern-100 text-fern-700';
+
               return (
                 <div
                   key={`pull-${batch.id}`}
@@ -348,7 +366,9 @@ export function OverviewView() {
                         <span className="font-medium text-sm text-fern-950 truncate">
                           {pickText(batch.name, lang)}
                         </span>
-                        <span className="rounded-[8px] bg-urgent-bg text-urgent-fg px-2 py-0.5 text-[11px] font-semibold tabular-nums">
+                        <span
+                          className={`rounded-[8px] px-2 py-0.5 text-[11px] font-semibold tabular-nums ${badgeStyle}`}
+                        >
                           {days <= 0
                             ? t.units.expiredDays
                             : `${formatNumber(days, lang)} ${
@@ -357,23 +377,40 @@ export function OverviewView() {
                         </span>
                       </div>
                       <div className="text-xs text-ink-muted mt-0.5">
-                        {t.overview.actionPullBatch} — {t.overview.shelfLabel}{' '}
-                        {batch.shelf} ({formatNumber(batch.quantityStrips, lang)}{' '}
+                        {isClearance
+                          ? t.expiry.clearanceRiskTag
+                          : isUrgentCutoff
+                            ? t.expiry.urgentCutoffTag
+                            : t.expiry.returnWindowTag}{' '}
+                        — {t.overview.shelfLabel} {batch.shelf} (
+                        {formatNumber(batch.quantityStrips, lang)}{' '}
                         {t.units.strips})
                       </div>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExpiryFilter('under30');
-                      setActiveTab('expiry');
-                    }}
-                    className="shrink-0 rounded-[8px] px-3 py-1.5 text-xs font-medium bg-canvas hover:bg-fern-100 text-fern-900 transition-colors cursor-pointer"
-                  >
-                    {t.expiry.makeReturnSheet}
-                  </button>
+                  {isClearance ? (
+                    <button
+                      type="button"
+                      onClick={() => markPrioritySale(batch.id)}
+                      className="shrink-0 rounded-[8px] px-3 py-1.5 text-xs font-semibold bg-urgent-bg hover:bg-urgent-bg/80 text-urgent-fg transition-colors cursor-pointer"
+                    >
+                      {t.expiry.prioritySale}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExpiryFilter(
+                          bucket === '60to90' ? '60to90' : '90to120'
+                        );
+                        setActiveTab('expiry');
+                      }}
+                      className="shrink-0 rounded-[8px] px-3 py-1.5 text-xs font-medium bg-canvas hover:bg-fern-100 text-fern-900 transition-colors cursor-pointer"
+                    >
+                      {t.expiry.makeReturnSheet}
+                    </button>
+                  )}
                 </div>
               );
             })}

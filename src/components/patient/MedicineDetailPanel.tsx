@@ -30,7 +30,6 @@ import { GROUNDED_SPRING, TAP_SCALE } from '@/lib/motion';
 import { SectionErrorBoundary } from '@/components/ui/SectionErrorBoundary';
 import { LiveHoldCountdown } from './HoldBottomSheet';
 
-type CityFilter = 'rajshahi' | 'dhaka';
 type RadiusKm = 1 | 3 | 5;
 
 interface MedicineDetailPanelProps {
@@ -55,7 +54,6 @@ export function MedicineDetailPanel({
   onViewTicket,
 }: MedicineDetailPanelProps) {
   const { lang, t } = useLanguage();
-  const [city, setCity] = useState<CityFilter>('rajshahi');
   const [radiusKm, setRadiusKm] = useState<RadiusKm>(5);
 
   const company = MANUFACTURERS[medicine.manufacturerId];
@@ -86,12 +84,12 @@ export function MedicineDetailPanel({
         } => {
           if (!item.pharmacy) return false;
           if (!item.pharmacy.isOpen) return false;
-          if (item.pharmacy.city !== city) return false;
+          if (item.pharmacy.city !== 'dhaka') return false;
           return item.pharmacy.distanceKm <= radiusKm;
         }
       )
       .sort((a, b) => a.pharmacy.distanceKm - b.pharmacy.distanceKm);
-  }, [city, medicine.id, radiusKm]);
+  }, [medicine.id, radiusKm]);
 
   return (
     <div className="space-y-6">
@@ -274,28 +272,11 @@ export function MedicineDetailPanel({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* City Filter */}
-            <div className="inline-flex items-center rounded-full bg-surface border border-border-subtle p-1">
-              {(
-                [
-                  { id: 'rajshahi', label: t.patient.cityRajshahi },
-                  { id: 'dhaka', label: t.patient.cityDhaka },
-                ] as const
-              ).map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setCity(c.id)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                    city === c.id
-                      ? 'bg-fern-900 text-white'
-                      : 'text-ink-muted hover:text-fern-950'
-                  }`}
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
+            {/* Dhaka City Label */}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-fern-900 text-white px-3.5 py-1.5 text-xs font-medium">
+              <MapPin className="w-3.5 h-3.5 text-fern-300" />
+              <span>{t.patient.cityDhaka}</span>
+            </span>
 
             {/* Radius Filter */}
             <div className="inline-flex items-center rounded-full bg-surface border border-border-subtle p-1">
@@ -391,9 +372,15 @@ export function MedicineDetailPanel({
                         {formatDateShort(stock.expiryDate, lang)}
                       </span>
                       <span>
-                        {t.patient.updatedPrefix}{' '}
-                        {formatNumber(stock.updatedMinutesAgo, lang)}{' '}
-                        {t.patient.minAgo}
+                        {lang === 'en'
+                          ? `${t.patient.confirmedPrefix} ${formatNumber(
+                              stock.updatedMinutesAgo,
+                              lang
+                            )}${t.patient.confirmedMinutesAgo}`
+                          : `${formatNumber(
+                              stock.updatedMinutesAgo,
+                              lang
+                            )} ${t.patient.confirmedMinutesAgo}`}
                       </span>
                     </div>
                   </div>

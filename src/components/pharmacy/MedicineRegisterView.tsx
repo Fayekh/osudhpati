@@ -183,11 +183,13 @@ export function MedicineRegisterView() {
                     const company = MANUFACTURERS[item.manufacturerId];
                     const bucket = getExpiryBucket(item.expiryDate);
                     const expiryBadgeClass =
-                      bucket === 'under30'
+                      bucket === 'under60'
                         ? 'bg-urgent-bg text-urgent-fg'
-                        : bucket === '30to60' || bucket === '60to90'
+                        : bucket === '60to90'
                           ? 'bg-warn-bg text-warn-fg'
-                          : 'text-fern-950';
+                          : bucket === '90to120'
+                            ? 'bg-fern-100 text-fern-700'
+                            : 'text-fern-950';
 
                     return (
                       <tr
@@ -270,11 +272,13 @@ export function MedicineRegisterView() {
                       </span>
                       <span
                         className={`rounded-full px-2 py-0.5 font-medium ${
-                          bucket === 'under30'
+                          bucket === 'under60'
                             ? 'bg-urgent-bg text-urgent-fg'
-                            : bucket === '30to60' || bucket === '60to90'
+                            : bucket === '60to90'
                               ? 'bg-warn-bg text-warn-fg'
-                              : 'bg-canvas text-fern-950'
+                              : bucket === '90to120'
+                                ? 'bg-fern-100 text-fern-700'
+                                : 'bg-canvas text-fern-950'
                         }`}
                       >
                         {formatDateShort(item.expiryDate, lang)}

@@ -34,6 +34,8 @@ import { LiveHoldCountdown } from '@/components/patient/HoldBottomSheet';
 
 interface MedicineDetailModalProps {
   medicine: PatientMedicine | null;
+  nearbyOpen: boolean;
+  onToggleNearby: () => void;
   onClose: () => void;
   onSwitchMedicine: (medicine: PatientMedicine) => void;
 }
@@ -51,17 +53,17 @@ const MODAL_SPRING = {
 
 export function MedicineDetailModal({
   medicine,
+  nearbyOpen,
+  onToggleNearby,
   onClose,
   onSwitchMedicine,
 }: MedicineDetailModalProps) {
   const { lang, t } = useLanguage();
   const { patientHolds, createPatientHold } = useStore();
 
-  const [nearbyOpen, setNearbyOpen] = useState(false);
   const [radiusKm, setRadiusKm] = useState<RadiusKm>(1);
 
   const handleClose = () => {
-    setNearbyOpen(false);
     onClose();
   };
 
@@ -69,7 +71,6 @@ export function MedicineDetailModal({
     if (!medicine) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setNearbyOpen(false);
         onClose();
       }
     };
@@ -105,7 +106,7 @@ export function MedicineDetailModal({
           pharmacy: PharmacyBranch;
         } => {
           if (!item.pharmacy || !item.pharmacy.isOpen) return false;
-          if (item.pharmacy.city !== 'rajshahi') return false;
+          if (item.pharmacy.city !== 'dhaka') return false;
           return item.pharmacy.distanceKm <= radiusKm;
         }
       )
@@ -216,7 +217,7 @@ export function MedicineDetailModal({
                 type="button"
                 whileTap={TAP_SCALE}
                 transition={GROUNDED_SPRING}
-                onClick={() => setNearbyOpen((o) => !o)}
+                onClick={onToggleNearby}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-[10px] bg-fern-100/50 hover:bg-fern-100 border border-fern-300/80 text-fern-900 py-3 px-4 text-sm font-semibold transition-colors cursor-pointer"
               >
                 <Store className="w-4 h-4 text-fern-700" />
@@ -336,12 +337,15 @@ export function MedicineDetailModal({
                                         {formatKm(pharmacy.distanceKm, lang)}
                                       </span>
                                       <span>
-                                        {t.patient.updatedPrefix}{' '}
-                                        {formatNumber(
-                                          stock.updatedMinutesAgo,
-                                          lang
-                                        )}{' '}
-                                        {t.patient.minAgo}
+                                        {lang === 'en'
+                                          ? `${t.patient.confirmedPrefix} ${formatNumber(
+                                              stock.updatedMinutesAgo,
+                                              lang
+                                            )}${t.patient.confirmedMinutesAgo}`
+                                          : `${formatNumber(
+                                              stock.updatedMinutesAgo,
+                                              lang
+                                            )} ${t.patient.confirmedMinutesAgo}`}
                                       </span>
                                     </div>
                                   </div>

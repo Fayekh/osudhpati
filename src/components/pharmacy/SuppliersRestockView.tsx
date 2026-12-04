@@ -66,18 +66,31 @@ export function SuppliersRestockView() {
     <div className="space-y-8">
       {/* 01 Return List */}
       <section>
-        <div className="flex items-start gap-3.5 mb-4">
-          <span className="font-display text-2xl font-semibold text-fern-500 tabular-nums leading-none pt-0.5">
-            {t.suppliers.sec01Num}
-          </span>
-          <div>
-            <h2 className="font-display text-xl font-semibold text-fern-950 leading-tight">
-              {t.suppliers.sec01Title}
-            </h2>
-            <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
-              {t.suppliers.sec01Sub}
-            </p>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div className="flex items-start gap-3.5">
+            <span className="font-display text-2xl font-semibold text-fern-500 tabular-nums leading-none pt-0.5">
+              {t.suppliers.sec01Num}
+            </span>
+            <div>
+              <h2 className="font-display text-xl font-semibold text-fern-950 leading-tight">
+                {t.suppliers.sec01Title}
+              </h2>
+              <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
+                {t.suppliers.sec01Sub}
+              </p>
+            </div>
           </div>
+
+          <motion.button
+            type="button"
+            whileTap={TAP_SCALE}
+            transition={GROUNDED_SPRING}
+            onClick={() => setActiveReturnSheetId('mpo-all')}
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-[8px] bg-fern-900 hover:bg-fern-700 text-white px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer shrink-0"
+          >
+            <FileText className="w-4 h-4" />
+            <span>{t.suppliers.openGroupedReturnSheet}</span>
+          </motion.button>
         </div>
 
         {returnClaims.length === 0 ? (

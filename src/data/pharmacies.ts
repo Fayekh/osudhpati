@@ -2,114 +2,14 @@ import { ManufacturerId, ManufacturerInfo, PharmacyBranch } from './types';
 
 export const PHARMACY_BRANCHES: PharmacyBranch[] = [
   {
-    id: 'ph-raj-1',
-    name: {
-      en: 'Al-Shifa Pharmacy',
-      bn: 'আল-শিফা ফার্মেসি',
-    },
-    area: {
-      en: 'Shaheb Bazar, Rajshahi',
-      bn: 'সাহেব বাজার, রাজশাহী',
-    },
-    city: 'rajshahi',
-    cityLabel: {
-      en: 'Rajshahi',
-      bn: 'রাজশাহী',
-    },
-    licenseNo: 'RAJ-20418',
-    phone: '01711-402819',
-    hours: {
-      en: '8:00 AM – 11:00 PM',
-      bn: 'সকাল ৮:০০ – রাত ১১:০০',
-    },
-    distanceKm: 0.3,
-    isOpen: true,
-    mapQuery: 'Shaheb Bazar Rajshahi Pharmacy',
-  },
-  {
-    id: 'ph-raj-2',
-    name: {
-      en: 'Padma Medical Hall',
-      bn: 'পদ্মা মেডিকেল হল',
-    },
-    area: {
-      en: 'Laxmipur More, Rajshahi',
-      bn: 'লক্ষ্মীপুর মোড়, রাজশাহী',
-    },
-    city: 'rajshahi',
-    cityLabel: {
-      en: 'Rajshahi',
-      bn: 'রাজশাহী',
-    },
-    licenseNo: 'RAJ-19304',
-    phone: '01715-883104',
-    hours: {
-      en: '7:30 AM – 11:30 PM',
-      bn: 'সকাল ৭:৩০ – রাত ১১:৩০',
-    },
-    distanceKm: 0.8,
-    isOpen: true,
-    mapQuery: 'Laxmipur More Rajshahi Pharmacy',
-  },
-  {
-    id: 'ph-raj-3',
-    name: {
-      en: 'Talaimari Model Pharmacy',
-      bn: 'তালাইমারী মডেল ফার্মেসি',
-    },
-    area: {
-      en: 'Talaimari, Rajshahi',
-      bn: 'তালাইমারী, রাজশাহী',
-    },
-    city: 'rajshahi',
-    cityLabel: {
-      en: 'Rajshahi',
-      bn: 'রাজশাহী',
-    },
-    licenseNo: 'RAJ-21890',
-    phone: '01718-662014',
-    hours: {
-      en: '8:00 AM – 10:30 PM',
-      bn: 'সকাল ৮:০০ – রাত ১০:৩০',
-    },
-    distanceKm: 1.6,
-    isOpen: true,
-    mapQuery: 'Talaimari Rajshahi Pharmacy',
-  },
-  {
-    id: 'ph-raj-4',
-    name: {
-      en: 'Moni Chattar Pharma',
-      bn: 'মনি চত্বর ফার্মা',
-    },
-    area: {
-      en: 'Moni Chattar, Rajshahi',
-      bn: 'মনি চত্বর, রাজশাহী',
-    },
-    city: 'rajshahi',
-    cityLabel: {
-      en: 'Rajshahi',
-      bn: 'রাজশাহী',
-    },
-    licenseNo: 'RAJ-22410',
-    phone: '01719-314820',
-    hours: {
-      en: '8:00 AM – 11:00 PM',
-      bn: 'সকাল ৮:০০ – রাত ১১:০০',
-    },
-    distanceKm: 1.9,
-    isOpen: true,
-    mapQuery: 'Moni Chattar Rajshahi Pharmacy',
-  },
-  {
     id: 'ph-dhk-1',
     name: {
-      en: 'Dhanmondi Care Pharmacy',
-      bn: 'ধানমন্ডি কেয়ার ফার্মেসি',
+      en: 'Green Life Pharmacy',
+      bn: 'গ্রিন লাইফ ফার্মেসি',
     },
     area: {
-      en: 'Satmasjid Road, Dhaka',
-      bn: 'সাতমসজিদ রোড, ঢাকা',
+      en: 'Zone A, Dhaka',
+      bn: 'জোন ক, ঢাকা',
     },
     city: 'dhaka',
     cityLabel: {
@@ -124,17 +24,17 @@ export const PHARMACY_BRANCHES: PharmacyBranch[] = [
     },
     distanceKm: 0.4,
     isOpen: true,
-    mapQuery: 'Satmasjid Road Dhanmondi Dhaka Pharmacy',
+    mapQuery: 'Green Life Pharmacy Dhaka',
   },
   {
-    id: 'ph-dhk-3',
+    id: 'ph-dhk-2',
     name: {
-      en: 'Green Road Seba Pharmacy',
-      bn: 'গ্রিন রোড সেবা ফার্মেসি',
+      en: 'CarePlus Pharma',
+      bn: 'কেয়ারপ্লাস ফার্মা',
     },
     area: {
-      en: 'Green Road, Dhaka',
-      bn: 'গ্রিন রোড, ঢাকা',
+      en: 'Zone A, Dhaka',
+      bn: 'জোন ক, ঢাকা',
     },
     city: 'dhaka',
     cityLabel: {
@@ -147,19 +47,19 @@ export const PHARMACY_BRANCHES: PharmacyBranch[] = [
       en: '8:00 AM – 11:30 PM',
       bn: 'সকাল ৮:০০ – রাত ১১:৩০',
     },
-    distanceKm: 0.9,
+    distanceKm: 0.8,
     isOpen: true,
-    mapQuery: 'Green Road Dhaka Pharmacy',
+    mapQuery: 'CarePlus Pharma Dhaka',
   },
   {
-    id: 'ph-dhk-4',
+    id: 'ph-dhk-3',
     name: {
-      en: 'Panthapath Health Corner',
-      bn: 'পান্থপথ হেলথ কর্নার',
+      en: 'Al-Shifa Medical Hall',
+      bn: 'আল-শিফা মেডিকেল হল',
     },
     area: {
-      en: 'Panthapath, Dhaka',
-      bn: 'পান্থপথ, ঢাকা',
+      en: 'Zone B, Dhaka',
+      bn: 'জোন খ, ঢাকা',
     },
     city: 'dhaka',
     cityLabel: {
@@ -172,19 +72,19 @@ export const PHARMACY_BRANCHES: PharmacyBranch[] = [
       en: '8:00 AM – 11:30 PM',
       bn: 'সকাল ৮:০০ – রাত ১১:৩০',
     },
-    distanceKm: 1.4,
+    distanceKm: 1.3,
     isOpen: true,
-    mapQuery: 'Panthapath Dhaka Pharmacy',
+    mapQuery: 'Al-Shifa Medical Hall Dhaka',
   },
   {
-    id: 'ph-dhk-2',
+    id: 'ph-dhk-4',
     name: {
-      en: 'Uttara Seba Pharma',
-      bn: 'উত্তরা সেবা ফার্মা',
+      en: 'City Health Pharmacy',
+      bn: 'সিটি হেলথ ফার্মেসি',
     },
     area: {
-      en: 'Sector 7, Uttara, Dhaka',
-      bn: 'সেক্টর ৭, উত্তরা, ঢাকা',
+      en: 'Zone C, Dhaka',
+      bn: 'জোন গ, ঢাকা',
     },
     city: 'dhaka',
     cityLabel: {
@@ -197,9 +97,9 @@ export const PHARMACY_BRANCHES: PharmacyBranch[] = [
       en: '8:30 AM – 11:00 PM',
       bn: 'সকাল ৮:৩০ – রাত ১১:০০',
     },
-    distanceKm: 1.7,
+    distanceKm: 1.8,
     isOpen: true,
-    mapQuery: 'Sector 7 Uttara Dhaka Pharmacy',
+    mapQuery: 'City Health Pharmacy Dhaka',
   },
 ];
 

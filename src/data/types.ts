@@ -4,7 +4,7 @@ export type Role = 'home' | 'pharmacy_owner' | 'supplier';
 
 export type PharmacyTab = 'overview' | 'expiry' | 'suppliers' | 'register';
 
-export type ExpiryWindow = 'all' | 'under30' | '30to60' | '60to90';
+export type ExpiryWindow = 'all' | '90to120' | '60to90' | 'under60';
 
 export interface LocalizedText {
   en: string;
@@ -35,7 +35,7 @@ export interface PharmacyBranch {
   id: string;
   name: LocalizedText;
   area: LocalizedText;
-  city: 'rajshahi' | 'dhaka';
+  city: 'dhaka';
   cityLabel: LocalizedText;
   licenseNo: string;
   phone: string;
@@ -176,7 +176,7 @@ export interface SupplierRestockRequest {
 
 export interface AreaShortageItem {
   id: string;
-  city: 'rajshahi' | 'dhaka';
+  city: 'dhaka';
   area: LocalizedText;
   medicineName: LocalizedText;
   generic: LocalizedText;
@@ -207,10 +207,10 @@ export function getDaysToExpiry(expiryDate: string): number {
 
 export function getExpiryBucket(
   expiryDate: string
-): 'under30' | '30to60' | '60to90' | 'safe' {
+): 'under60' | '60to90' | '90to120' | 'safe' {
   const days = getDaysToExpiry(expiryDate);
-  if (days <= 30) return 'under30';
-  if (days <= 60) return '30to60';
+  if (days < 60) return 'under60';
   if (days <= 90) return '60to90';
+  if (days <= 120) return '90to120';
   return 'safe';
 }

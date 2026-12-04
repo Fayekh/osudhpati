@@ -24,6 +24,7 @@ import {
   ReturnClaim,
   Role,
   SupplierRestockRequest,
+  getExpiryBucket,
 } from '@/data/types';
 import { useLanguage } from '@/i18n/LanguageContext';
 
@@ -54,11 +55,14 @@ interface StoreContextValue {
   setQuickSheetMode: (mode: QuickSheetMode) => void;
   openQuickSheet: (mode?: QuickSheetMode) => void;
   closeQuickSheet: () => void;
+  counterQrOpen: boolean;
+  setCounterQrOpen: (open: boolean) => void;
   activeReturnSheetId: string | null;
   setActiveReturnSheetId: (id: string | null) => void;
   toastMessage: string | null;
   showToast: (key: ToastKey) => void;
   pullBatch: (batchId: string) => void;
+  markPrioritySale: (batchId: string) => void;
   createReturnSheetFromBatch: (batchId: string) => void;
   advanceReturnStep: (claimId: string) => void;
   markSupplierRequestDispatched: (requestId: string) => void;
@@ -116,6 +120,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const [quickSheetOpen, setQuickSheetOpen] = useState(false);
   const [quickSheetMode, setQuickSheetMode] = useState<QuickSheetMode>('scan');
+  const [counterQrOpen, setCounterQrOpen] = useState(false);
   const [activeReturnSheetId, setActiveReturnSheetId] = useState<string | null>(
     null
   );
@@ -155,10 +160,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
+  const markPrioritySale = useCallback(
+    (batchId: string) => {
+      setCompletedActionIds((prev) =>
+        prev.includes(`priority-${batchId}`)
+          ? prev
+          : [...prev, `priority-${batchId}`]
+      );
+      showToast('priorityMarked');
+    },
+    [showToast]
+  );
+
   const createReturnSheetFromBatch = useCallback(
     (batchId: string) => {
       const target = batches.find((b) => b.id === batchId);
       if (!target) return;
+      if (getExpiryBucket(target.expiryDate) === 'under60') {
+        showToast('priorityMarked');
+        return;
+      }
 
       const existing = returnClaims.find((c) => c.batchIds.includes(batchId));
       if (existing) {
@@ -377,11 +398,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setQuickSheetMode,
         openQuickSheet,
         closeQuickSheet,
+        counterQrOpen,
+        setCounterQrOpen,
         activeReturnSheetId,
         setActiveReturnSheetId,
         toastMessage,
         showToast,
         pullBatch,
+        markPrioritySale,
         createReturnSheetFromBatch,
         advanceReturnStep,
         markSupplierRequestDispatched,

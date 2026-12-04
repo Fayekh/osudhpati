@@ -16,6 +16,7 @@ import { SuppliersRestockView } from '@/components/pharmacy/SuppliersRestockView
 import { MedicineRegisterView } from '@/components/pharmacy/MedicineRegisterView';
 import { QuickActionSheet } from '@/components/pharmacy/QuickActionSheet';
 import { ReturnSheetModal } from '@/components/pharmacy/ReturnSheetModal';
+import { CounterQrModal } from '@/components/pharmacy/CounterQrModal';
 import { SectionErrorBoundary } from '@/components/ui/SectionErrorBoundary';
 
 export default function HomePage() {
@@ -87,6 +88,7 @@ export default function HomePage() {
 
       <PharmacyGateModal />
       <ReturnSheetModal />
+      <CounterQrModal />
 
       {/* Global Toast Notification */}
       <AnimatePresence>

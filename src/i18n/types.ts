@@ -30,9 +30,12 @@ export interface Dictionary {
     settledClaims: string;
     viewReturns: string;
     expiryWindowsHeading: string;
-    windowUnder30: string;
-    window30to60: string;
+    window90to120: string;
+    window90to120Label: string;
     window60to90: string;
+    window60to90Label: string;
+    windowUnder60: string;
+    windowUnder60Label: string;
     atRiskLabel: string;
     todaysActionsHeading: string;
     filterAll: string;
@@ -55,20 +58,23 @@ export interface Dictionary {
     monthHeading: string;
     allDates: string;
     filterAll: string;
-    filterUnder30: string;
-    filter30to60: string;
+    filter90to120: string;
     filter60to90: string;
+    filterUnder60: string;
     batchLabel: string;
     companyLabel: string;
     shelfLabel: string;
     quantityLabel: string;
     valueLabel: string;
     makeReturnSheet: string;
+    prioritySale: string;
+    prioritySaleNote: string;
     returnQueued: string;
     pullOffShelf: string;
     pulledBadge: string;
-    urgentTag: string;
-    warningTag: string;
+    returnWindowTag: string;
+    urgentCutoffTag: string;
+    clearanceRiskTag: string;
     emptySchedule: string;
   };
   suppliers: {
@@ -88,6 +94,7 @@ export interface Dictionary {
     advanceToPickedUp: string;
     completedLabel: string;
     openReturnSheet: string;
+    openGroupedReturnSheet: string;
     lowStockBadge: string;
     addToOrder: string;
     inOrder: string;
@@ -157,6 +164,10 @@ export interface Dictionary {
   };
   returnModal: {
     title: string;
+    groupedHeading: string;
+    tabSelected: string;
+    tabByCompany: string;
+    mpoHandoverNote: string;
     claimNoLabel: string;
     companyLabel: string;
     repLabel: string;
@@ -164,10 +175,13 @@ export interface Dictionary {
     statusLabel: string;
     medicineCol: string;
     batchCol: string;
+    daysLeftCol: string;
     stripsCol: string;
     amountCol: string;
     totalLabel: string;
-    printSheet: string;
+    companySubtotal: string;
+    noEligibleBatches: string;
+    exportShareMpo: string;
     close: string;
   };
   patient: {
@@ -198,7 +212,6 @@ export interface Dictionary {
     nearbyHeading: string;
     nearbySub: string;
     cityAll: string;
-    cityRajshahi: string;
     cityDhaka: string;
     radius1km: string;
     radius3km: string;
@@ -207,6 +220,8 @@ export interface Dictionary {
     verifiedInDate: string;
     updatedPrefix: string;
     minAgo: string;
+    confirmedPrefix: string;
+    confirmedMinutesAgo: string;
     directions: string;
     inStock: string;
     lowStock: string;
@@ -242,6 +257,8 @@ export interface Dictionary {
     orderSent: string;
     holdPlaced: string;
     csvDownloaded: string;
+    returnShared: string;
+    priorityMarked: string;
   };
   fallback: {
     sectionErrorTitle: string;
@@ -275,6 +292,8 @@ export interface Dictionary {
     sameGenericTitle: string;
     unitPriceBanner: string;
     stripPriceBanner: string;
+    tapForDetails: string;
+    nearbyPharmacy: string;
   };
   gate: {
     heading: string;
@@ -302,5 +321,49 @@ export interface Dictionary {
     showLess: string;
     expandCard: string;
     collapseCard: string;
+  };
+  supplierDesk: {
+    distributorName: string;
+    wholesaleName: string;
+    switchAccount: string;
+    tileReturns: string;
+    tileOrders: string;
+    tileShortages: string;
+    tileRoute: string;
+    pendingShops: string;
+    cutoffUrgent: string;
+    daysUnit: string;
+    pendingOrders: string;
+    readyForDispatch: string;
+    allDispatched: string;
+    allApproved: string;
+    shopsAffected: string;
+    shopsCovered: string;
+    nextStop: string;
+    routeComplete: string;
+    approvePickup: string;
+    pickupApproved: string;
+    confirmDispatch: string;
+    dispatchedLabel: string;
+    zoneAll: string;
+    zoneA: string;
+    zoneB: string;
+    zoneC: string;
+    tagPickup: string;
+    tagDelivery: string;
+    tagBoth: string;
+    batchPrefix: string;
+    expiryPrefix: string;
+    closeDrawer: string;
+    noShortagesInZone: string;
+  };
+  counterQr: {
+    buttonLabel: string;
+    title: string;
+    shopLockedBadge: string;
+    customerPrompt: string;
+    nonPoachingNote: string;
+    printCard: string;
+    close: string;
   };
 }

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { ChevronRight, FileText, PackageMinus } from 'lucide-react';
+import { ChevronRight, FileText, PackageMinus, Tag } from 'lucide-react';
 import { GROUNDED_SPRING, TAP_SCALE } from '@/lib/motion';
 import { MANUFACTURERS } from '@/data/pharmacies';
 import {
@@ -30,6 +30,7 @@ export function ExpiryScheduleView() {
     setExpiryFilter,
     createReturnSheetFromBatch,
     pullBatch,
+    markPrioritySale,
   } = useStore();
 
   const [selectedDate, setSelectedDate] = useState<string>('all');
@@ -62,9 +63,9 @@ export function ExpiryScheduleView() {
 
   const filterButtons: { id: ExpiryWindow; label: string }[] = [
     { id: 'all', label: t.expiry.filterAll },
-    { id: 'under30', label: t.expiry.filterUnder30 },
-    { id: '30to60', label: t.expiry.filter30to60 },
-    { id: '60to90', label: t.expiry.filter60to90 },
+    { id: '90to120', label: `${t.expiry.filter90to120} · ${t.expiry.returnWindowTag}` },
+    { id: '60to90', label: `${t.expiry.filter60to90} · ${t.expiry.urgentCutoffTag}` },
+    { id: 'under60', label: `${t.expiry.filterUnder60} · ${t.expiry.clearanceRiskTag}` },
   ];
 
   return (
@@ -182,10 +183,29 @@ export function ExpiryScheduleView() {
             const company = MANUFACTURERS[batch.manufacturerId];
             const claimValue = batch.quantityStrips * batch.unitPriceTaka;
 
-            const isUrgent = bucket === 'under30';
+            const isClearance = bucket === 'under60';
+            const isUrgentCutoff = bucket === '60to90';
             const cardSurface = isExpanded
               ? 'bg-fern-100 border-fern-300'
               : 'bg-surface border-border-subtle hover:border-fern-300';
+
+            const gutterColor = isClearance
+              ? 'text-urgent-fg'
+              : isUrgentCutoff
+                ? 'text-warn-fg'
+                : 'text-fern-700';
+
+            const tagClass = isClearance
+              ? 'bg-urgent-bg text-urgent-fg'
+              : isUrgentCutoff
+                ? 'bg-warn-bg text-warn-fg'
+                : 'bg-fern-100 text-fern-700';
+
+            const tagLabel = isClearance
+              ? t.expiry.clearanceRiskTag
+              : isUrgentCutoff
+                ? t.expiry.urgentCutoffTag
+                : t.expiry.returnWindowTag;
 
             return (
               <div
@@ -195,9 +215,7 @@ export function ExpiryScheduleView() {
                 {/* Left Time / Days-Left Gutter */}
                 <div className="sm:w-28 shrink-0 sm:pt-4 flex sm:flex-col items-baseline sm:items-start justify-between gap-2">
                   <span
-                    className={`font-display text-sm font-semibold tabular-nums ${
-                      isUrgent ? 'text-urgent-fg' : 'text-warn-fg'
-                    }`}
+                    className={`font-display text-sm font-semibold tabular-nums ${gutterColor}`}
                   >
                     {days <= 0
                       ? t.units.expiredDays
@@ -227,13 +245,9 @@ export function ExpiryScheduleView() {
                           {pickText(batch.name, lang)}
                         </span>
                         <span
-                          className={`inline-flex items-center rounded-[8px] px-2.5 py-0.5 text-[11px] font-semibold ${
-                            isUrgent
-                              ? 'bg-urgent-bg text-urgent-fg'
-                              : 'bg-warn-bg text-warn-fg'
-                          }`}
+                          className={`inline-flex items-center rounded-[8px] px-2.5 py-0.5 text-[11px] font-semibold ${tagClass}`}
                         >
-                          {isUrgent ? t.expiry.urgentTag : t.expiry.warningTag}
+                          {tagLabel}
                         </span>
                         {batch.status === 'pulled' && (
                           <span className="rounded-[8px] bg-surface text-fern-700 px-2.5 py-0.5 text-[11px] font-semibold border border-border-subtle">
@@ -303,27 +317,50 @@ export function ExpiryScheduleView() {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
-                        {batch.status === 'active' && (
-                          <button
-                            type="button"
-                            onClick={() => pullBatch(batch.id)}
-                            className="inline-flex items-center gap-1.5 rounded-[8px] bg-surface hover:bg-canvas border border-border-subtle text-fern-950 px-4 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
-                          >
-                            <PackageMinus className="w-4 h-4 text-fern-700" />
-                            <span>{t.expiry.pullOffShelf}</span>
-                          </button>
+                      <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+                        {isClearance ? (
+                          <span className="text-xs font-medium text-urgent-fg">
+                            {t.expiry.prioritySaleNote}
+                          </span>
+                        ) : (
+                          <span />
                         )}
-                        <motion.button
-                          type="button"
-                          whileTap={TAP_SCALE}
-                          transition={GROUNDED_SPRING}
-                          onClick={() => createReturnSheetFromBatch(batch.id)}
-                          className="inline-flex items-center gap-1.5 rounded-[8px] bg-fern-900 hover:bg-fern-700 text-white px-4 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
-                        >
-                          <FileText className="w-4 h-4" />
-                          <span>{t.expiry.makeReturnSheet}</span>
-                        </motion.button>
+
+                        <div className="flex flex-wrap items-center justify-end gap-2.5">
+                          {batch.status === 'active' && (
+                            <button
+                              type="button"
+                              onClick={() => pullBatch(batch.id)}
+                              className="inline-flex items-center gap-1.5 rounded-[8px] bg-surface hover:bg-canvas border border-border-subtle text-fern-950 px-4 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+                            >
+                              <PackageMinus className="w-4 h-4 text-fern-700" />
+                              <span>{t.expiry.pullOffShelf}</span>
+                            </button>
+                          )}
+                          {isClearance ? (
+                            <motion.button
+                              type="button"
+                              whileTap={TAP_SCALE}
+                              transition={GROUNDED_SPRING}
+                              onClick={() => markPrioritySale(batch.id)}
+                              className="inline-flex items-center gap-1.5 rounded-[8px] bg-urgent-bg hover:bg-urgent-bg/80 border border-urgent-fg/20 text-urgent-fg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                            >
+                              <Tag className="w-4 h-4" />
+                              <span>{t.expiry.prioritySale}</span>
+                            </motion.button>
+                          ) : (
+                            <motion.button
+                              type="button"
+                              whileTap={TAP_SCALE}
+                              transition={GROUNDED_SPRING}
+                              onClick={() => createReturnSheetFromBatch(batch.id)}
+                              className="inline-flex items-center gap-1.5 rounded-[8px] bg-fern-900 hover:bg-fern-700 text-white px-4 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+                            >
+                              <FileText className="w-4 h-4" />
+                              <span>{t.expiry.makeReturnSheet}</span>
+                            </motion.button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   )}

@@ -64,7 +64,7 @@ html[lang="bn"] .font-display {
 
 .med-row-cv {
   content-visibility: auto;
-  contain-intrinsic-size: auto 58px;
+  contain-intrinsic-size: auto 176px;
 }
 
 .gate-card {
@@ -76,6 +76,16 @@ html[lang="bn"] .font-display {
   box-shadow: 0 0 42px -4px rgba(77, 123, 115, 0.62),
     0 0 18px -2px rgba(143, 184, 174, 0.38);
   border-color: #4D7B73;
+}
+
+.bento-tile {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.bento-tile:hover,
+.bento-tile:focus-visible {
+  border-color: #4D7B73;
+  box-shadow: 0 0 24px -8px rgba(77, 123, 115, 0.32);
 }
 
 @keyframes osudh-shimmer {

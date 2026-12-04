@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, Store } from 'lucide-react';
+import { ArrowLeft, QrCode, Store } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { pickText } from '@/i18n/format';
 import { useStore } from '@/context/StoreContext';
@@ -10,8 +10,13 @@ import { GROUNDED_SPRING } from '@/lib/motion';
 
 export function TopHeader() {
   const { lang, setLang, t } = useLanguage();
-  const { setRole, setPharmacyGateOpen, activeTab, activePharmacy } =
-    useStore();
+  const {
+    setRole,
+    setPharmacyGateOpen,
+    setCounterQrOpen,
+    activeTab,
+    activePharmacy,
+  } = useStore();
 
   const heading =
     activeTab === 'overview'
@@ -59,6 +64,16 @@ export function TopHeader() {
           >
             <ArrowLeft className="w-3.5 h-3.5 text-fern-700" />
             <span>{t.backToHome}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCounterQrOpen(true)}
+            aria-label={t.counterQr.buttonLabel}
+            className="inline-flex items-center gap-1.5 rounded-[8px] bg-fern-100/80 hover:bg-fern-100 border border-fern-300/80 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-fern-900 transition-colors cursor-pointer"
+          >
+            <QrCode className="w-3.5 h-3.5 text-fern-700 shrink-0" />
+            <span className="hidden sm:inline">{t.counterQr.buttonLabel}</span>
           </button>
 
           <button
