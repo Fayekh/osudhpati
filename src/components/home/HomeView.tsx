@@ -130,9 +130,9 @@ export function HomeView() {
 
   return (
     <div className="min-h-screen bg-canvas text-fern-950 scroll-contain">
-      {/* Minimal Sticky Top Bar */}
-      <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-xs">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      {/* Floating Translucent Glass Nav Bar */}
+      <header className="sticky top-3 z-30 px-4 pointer-events-none">
+        <div className="pointer-events-auto max-w-6xl mx-auto rounded-[12px] bg-surface/75 backdrop-blur-md border border-border-subtle/80 shadow-[0_8px_24px_-14px_rgba(10,20,18,0.16)] px-4 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] bg-fern-900 text-white shrink-0">
               <svg
@@ -169,7 +169,7 @@ export function HomeView() {
             <div
               role="group"
               aria-label="Language"
-              className="inline-flex items-center rounded-[8px] bg-surface border border-border-subtle p-0.5"
+              className="inline-flex items-center rounded-[8px] bg-canvas/80 border border-border-subtle p-0.5"
             >
               {(
                 [
@@ -215,30 +215,6 @@ export function HomeView() {
             </motion.button>
           </div>
         </div>
-
-        {/* Sticky Full-Width Search Input */}
-        <div className="max-w-6xl mx-auto px-4 pb-3">
-          <div className="relative">
-            <Search className="w-4 h-4 text-fern-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder={t.home.searchPlaceholder}
-              className="w-full rounded-[8px] bg-surface border border-border-subtle focus:border-fern-700 focus:outline-none pl-9 pr-9 py-2.5 text-sm text-fern-950 placeholder:text-ink-subtle transition-colors"
-            />
-            {inputValue.length > 0 && (
-              <button
-                type="button"
-                onClick={handleClear}
-                aria-label={t.home.clearSearch}
-                className="w-7 h-7 rounded-[6px] hover:bg-canvas text-ink-muted hover:text-fern-950 flex items-center justify-center absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </div>
       </header>
 
       {/* Medicine Card Grid */}
@@ -247,8 +223,31 @@ export function HomeView() {
         initial={{ opacity: 0.84 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.18 }}
-        className="max-w-6xl mx-auto px-4 py-3 pb-10"
+        className="max-w-6xl mx-auto px-4 pt-5 pb-10"
       >
+        {/* Compact Centered Search Bar */}
+        <div className="max-w-lg mx-auto mb-4">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-fern-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              placeholder={t.home.searchPlaceholder}
+              className="w-full rounded-[8px] bg-surface border border-border-subtle focus:border-fern-700 focus:outline-none pl-9 pr-8 py-2 text-xs sm:text-sm text-fern-950 placeholder:text-ink-subtle transition-colors"
+            />
+            {inputValue.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClear}
+                aria-label={t.home.clearSearch}
+                className="w-6 h-6 rounded-[6px] hover:bg-canvas text-ink-muted hover:text-fern-950 flex items-center justify-center absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
         <div className="flex items-center justify-between text-xs text-ink-subtle mb-2 px-0.5 tabular-nums">
           <span>
             {formatNumber(filteredMedicines.length, lang)}{' '}
@@ -296,7 +295,7 @@ export function HomeView() {
                         openMedicineDetails(med.id);
                       }
                     }}
-                    className="med-row-cv bento-tile group rounded-[10px] bg-surface border border-border-subtle p-5 sm:p-6 min-h-[176px] flex flex-col justify-between gap-4 text-left cursor-pointer"
+                    className="med-row-cv med-card group rounded-[10px] bg-surface border border-border-subtle p-5 sm:p-6 min-h-[176px] flex flex-col justify-between gap-4 text-left cursor-pointer"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1.5">
@@ -330,10 +329,7 @@ export function HomeView() {
                       </div>
                     </div>
 
-                    <div className="pt-3.5 border-t border-border-subtle flex items-center justify-between gap-2">
-                      <span className="text-xs text-ink-subtle truncate">
-                        {t.home.tapForDetails}
-                      </span>
+                    <div className="pt-3.5 border-t border-border-subtle flex items-center justify-end">
                       <motion.button
                         type="button"
                         whileTap={TAP_SCALE}
@@ -378,8 +374,7 @@ export function HomeView() {
                         <div className="h-3 w-12 rounded bg-border-subtle/50 ml-auto" />
                       </div>
                     </div>
-                    <div className="pt-3.5 border-t border-border-subtle flex items-center justify-between gap-2">
-                      <div className="h-3 w-32 rounded bg-border-subtle/50" />
+                    <div className="pt-3.5 border-t border-border-subtle flex items-center justify-end">
                       <div className="h-7 w-28 rounded-[8px] bg-fern-100/70" />
                     </div>
                   </div>

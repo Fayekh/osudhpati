@@ -291,11 +291,11 @@ export const en: Dictionary = {
     whatItTreats: 'What it treats',
     storageGuidance: 'Storage & use',
     precautionsTitle: 'Precautions',
-    sameGenericTitle: 'Same-generic alternatives',
+    sameGenericTitle: 'Alternatives',
     unitPriceBanner: 'Unit price',
     stripPriceBanner: 'Strip price',
     tapForDetails: 'Tap for details & alternatives',
-    nearbyPharmacy: 'Nearby Pharmacy',
+    nearbyPharmacy: 'Look Nearby',
   },
   gate: {
     heading: 'Choose Pharmacy View',

@@ -131,9 +131,9 @@ export function SupplierView() {
 
   return (
     <div className="min-h-screen bg-canvas text-fern-950">
-      {/* Top Bar (No Bottom Border Line) */}
-      <header className="sticky top-0 z-20 bg-canvas/95 backdrop-blur-xs px-4 py-3 sm:px-6 lg:px-8">
-        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      {/* Floating Translucent Glass Top Bar */}
+      <header className="sticky top-3 z-20 px-4 sm:px-6 lg:px-8 pointer-events-none">
+        <div className="pointer-events-auto max-w-5xl mx-auto rounded-[12px] bg-surface/75 backdrop-blur-md border border-border-subtle/80 shadow-[0_8px_24px_-14px_rgba(10,20,18,0.12)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <motion.button
               type="button"

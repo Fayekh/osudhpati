@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, MapPin, PackageCheck, Truck, X } from 'lucide-react';
 import { MANUFACTURERS } from '@/data/pharmacies';
@@ -44,6 +44,162 @@ const MODAL_SPRING = {
 
 type ZoneFilter = 'all' | ServiceZone;
 
+const ZONE_OPTIONS: ZoneFilter[] = ['all', 'zone_a', 'zone_b', 'zone_c'];
+
+function ApprovePickupButton({
+  approved,
+  approveLabel,
+  approvedLabel,
+  onApprove,
+}: {
+  approved: boolean;
+  approveLabel: string;
+  approvedLabel: string;
+  onApprove: () => void;
+}) {
+  const [approving, setApproving] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleClick = () => {
+    if (approving || approved) return;
+    setApproving(true);
+    timerRef.current = window.setTimeout(() => {
+      onApprove();
+    }, 390);
+  };
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {approved ? (
+        <motion.span
+          key="pickup-approved"
+          initial={{ opacity: 0, scale: 0.9, y: 4 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={GROUNDED_SPRING}
+          className="inline-flex items-center gap-1.5 rounded-[6px] bg-fern-100 text-fern-700 px-3 py-1.5 text-xs font-semibold"
+        >
+          <Check className="w-3.5 h-3.5" />
+          <span>{approvedLabel}</span>
+        </motion.span>
+      ) : (
+        <motion.button
+          key="approve-btn"
+          type="button"
+          whileTap={approving ? undefined : TAP_SCALE}
+          transition={GROUNDED_SPRING}
+          onClick={handleClick}
+          disabled={approving}
+          className="relative overflow-hidden inline-flex items-center gap-1.5 rounded-[8px] bg-fern-900 hover:bg-fern-700 text-white px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer disabled:cursor-default"
+        >
+          <motion.span
+            className="inline-flex shrink-0"
+            animate={
+              approving
+                ? {
+                    y: [0, -4, -14],
+                    scale: [1, 1.15, 0.9],
+                    opacity: [1, 1, 0],
+                  }
+                : { y: 0, scale: 1, opacity: 1 }
+            }
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <PackageCheck className="w-3.5 h-3.5" />
+          </motion.span>
+          <motion.span
+            animate={{ opacity: approving ? 0.3 : 1 }}
+            transition={{ duration: 0.2 }}
+          >
+            {approveLabel}
+          </motion.span>
+        </motion.button>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function DispatchActionButton({
+  dispatched,
+  confirmLabel,
+  dispatchedLabel,
+  onConfirm,
+}: {
+  dispatched: boolean;
+  confirmLabel: string;
+  dispatchedLabel: string;
+  onConfirm: () => void;
+}) {
+  const [driving, setDriving] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleClick = () => {
+    if (driving || dispatched) return;
+    setDriving(true);
+    timerRef.current = window.setTimeout(() => {
+      onConfirm();
+    }, 450);
+  };
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {dispatched ? (
+        <motion.span
+          key="order-dispatched"
+          initial={{ opacity: 0, scale: 0.9, x: -6 }}
+          animate={{ opacity: 1, scale: 1, x: 0 }}
+          exit={{ opacity: 0 }}
+          transition={GROUNDED_SPRING}
+          className="inline-flex items-center gap-1.5 rounded-[6px] bg-fern-100 text-fern-700 px-3 py-1.5 text-xs font-semibold"
+        >
+          <Check className="w-3.5 h-3.5" />
+          <span>{dispatchedLabel}</span>
+        </motion.span>
+      ) : (
+        <motion.button
+          key="dispatch-btn"
+          type="button"
+          whileTap={driving ? undefined : TAP_SCALE}
+          transition={GROUNDED_SPRING}
+          onClick={handleClick}
+          disabled={driving}
+          className="relative overflow-hidden inline-flex items-center gap-1.5 rounded-[8px] bg-fern-900 hover:bg-fern-700 text-white px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer disabled:cursor-default"
+        >
+          <motion.span
+            className="inline-flex shrink-0"
+            animate={
+              driving
+                ? { x: [0, -3, 72], opacity: [1, 1, 0] }
+                : { x: 0, opacity: 1 }
+            }
+            transition={{ duration: 0.46, ease: [0.32, 0, 0.2, 1] }}
+          >
+            <Truck className="w-3.5 h-3.5" />
+          </motion.span>
+          <motion.span
+            animate={{ opacity: driving ? 0.3 : 1 }}
+            transition={{ duration: 0.2 }}
+          >
+            {confirmLabel}
+          </motion.span>
+        </motion.button>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function SupplierDetailDrawer({
   openTile,
   onClose,
@@ -82,6 +238,8 @@ export function SupplierDetailDrawer({
     zone_b: t.supplierDesk.zoneB,
     zone_c: t.supplierDesk.zoneC,
   };
+
+  const zoneIndex = ZONE_OPTIONS.indexOf(zoneFilter);
 
   const filteredShortages = useMemo(() => {
     if (zoneFilter === 'all') return shortagesList;
@@ -220,23 +378,12 @@ export function SupplierDetailDrawer({
                       </div>
 
                       <div className="flex items-center justify-end">
-                        {sheet.approved ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-fern-100 text-fern-700 px-3 py-1.5 text-xs font-semibold">
-                            <Check className="w-3.5 h-3.5" />
-                            <span>{t.supplierDesk.pickupApproved}</span>
-                          </span>
-                        ) : (
-                          <motion.button
-                            type="button"
-                            whileTap={TAP_SCALE}
-                            transition={GROUNDED_SPRING}
-                            onClick={() => onApprovePickup(sheet.id)}
-                            className="inline-flex items-center gap-1.5 rounded-[8px] bg-fern-900 hover:bg-fern-700 text-white px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer"
-                          >
-                            <PackageCheck className="w-3.5 h-3.5" />
-                            <span>{t.supplierDesk.approvePickup}</span>
-                          </motion.button>
-                        )}
+                        <ApprovePickupButton
+                          approved={sheet.approved}
+                          approveLabel={t.supplierDesk.approvePickup}
+                          approvedLabel={t.supplierDesk.pickupApproved}
+                          onApprove={() => onApprovePickup(sheet.id)}
+                        />
                       </div>
                     </div>
                   );
@@ -300,23 +447,12 @@ export function SupplierDetailDrawer({
                     </div>
 
                     <div className="flex items-center justify-end">
-                      {order.dispatched ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-fern-100 text-fern-700 px-3 py-1.5 text-xs font-semibold">
-                          <Check className="w-3.5 h-3.5" />
-                          <span>{t.supplierDesk.dispatchedLabel}</span>
-                        </span>
-                      ) : (
-                        <motion.button
-                          type="button"
-                          whileTap={TAP_SCALE}
-                          transition={GROUNDED_SPRING}
-                          onClick={() => onConfirmDispatch(order.id)}
-                          className="inline-flex items-center gap-1.5 rounded-[8px] bg-fern-900 hover:bg-fern-700 text-white px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer"
-                        >
-                          <Truck className="w-3.5 h-3.5" />
-                          <span>{t.supplierDesk.confirmDispatch}</span>
-                        </motion.button>
-                      )}
+                      <DispatchActionButton
+                        dispatched={order.dispatched}
+                        confirmLabel={t.supplierDesk.confirmDispatch}
+                        dispatchedLabel={t.supplierDesk.dispatchedLabel}
+                        onConfirm={() => onConfirmDispatch(order.id)}
+                      />
                     </div>
                   </div>
                 ))}
@@ -326,7 +462,24 @@ export function SupplierDetailDrawer({
             {/* 3. Area Shortages Detail */}
             {openTile === 'shortages' && (
               <div className="space-y-4">
-                <div className="inline-flex flex-wrap items-center gap-1 rounded-[8px] bg-canvas border border-border-subtle p-1">
+                <div
+                  role="group"
+                  aria-label={t.supplierDesk.tileShortages}
+                  className="relative grid grid-cols-4 p-1 rounded-[8px] bg-canvas border border-border-subtle max-w-md"
+                >
+                  <motion.div
+                    aria-hidden="true"
+                    animate={{ x: `${zoneIndex * 100}%` }}
+                    transition={GROUNDED_SPRING}
+                    style={{
+                      position: 'absolute',
+                      top: 4,
+                      bottom: 4,
+                      left: 4,
+                      width: 'calc((100% - 8px) / 4)',
+                    }}
+                    className="rounded-[6px] bg-fern-900"
+                  />
                   {(
                     [
                       { id: 'all' as const, label: t.supplierDesk.zoneAll },
@@ -347,71 +500,74 @@ export function SupplierDetailDrawer({
                         key={pill.id}
                         type="button"
                         onClick={() => setZoneFilter(pill.id)}
-                        className={`relative px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors cursor-pointer ${
+                        className={`relative z-10 px-2 py-1.5 rounded-[6px] text-xs font-medium text-center transition-colors cursor-pointer truncate ${
                           active
                             ? 'text-white'
                             : 'text-ink-muted hover:text-fern-950'
                         }`}
                       >
-                        {active && (
-                          <motion.span
-                            layoutId="shortage-zone-pill"
-                            transition={GROUNDED_SPRING}
-                            className="absolute inset-0 rounded-[6px] bg-fern-900"
-                          />
-                        )}
-                        <span className="relative z-10">{pill.label}</span>
+                        {pill.label}
                       </button>
                     );
                   })}
                 </div>
 
-                {filteredShortages.length === 0 ? (
-                  <div className="rounded-[8px] bg-canvas border border-border-subtle p-6 text-center text-xs text-ink-muted">
-                    {t.supplierDesk.noShortagesInZone}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {filteredShortages.map((entry) => {
-                      const company = MANUFACTURERS[entry.manufacturerId];
-                      const pct = Math.min(
-                        100,
-                        Math.round(
-                          (entry.shopsAffected / entry.maxShopsInZone) * 100
-                        )
-                      );
-                      return (
-                        <div
-                          key={entry.id}
-                          className="rounded-[8px] bg-canvas border border-border-subtle p-3.5 space-y-2"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="text-sm font-semibold text-fern-950 truncate">
-                                {pickText(entry.medicineName, lang)}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={zoneFilter}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16 }}
+                  >
+                    {filteredShortages.length === 0 ? (
+                      <div className="rounded-[8px] bg-canvas border border-border-subtle p-6 text-center text-xs text-ink-muted">
+                        {t.supplierDesk.noShortagesInZone}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {filteredShortages.map((entry) => {
+                          const company = MANUFACTURERS[entry.manufacturerId];
+                          const pct = Math.min(
+                            100,
+                            Math.round(
+                              (entry.shopsAffected / entry.maxShopsInZone) * 100
+                            )
+                          );
+                          return (
+                            <div
+                              key={entry.id}
+                              className="rounded-[8px] bg-canvas border border-border-subtle p-3.5 space-y-2"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="text-sm font-semibold text-fern-950 truncate">
+                                    {pickText(entry.medicineName, lang)}
+                                  </div>
+                                  <div className="text-xs text-ink-muted truncate">
+                                    {zoneLabels[entry.zone]} —{' '}
+                                    {pickText(company.shortName, lang)}
+                                  </div>
+                                </div>
+                                <span className="rounded-[6px] bg-fern-100 text-fern-700 px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0">
+                                  {formatNumber(entry.shopsAffected, lang)}{' '}
+                                  {t.supplierDesk.shopsAffected}
+                                </span>
                               </div>
-                              <div className="text-xs text-ink-muted truncate">
-                                {zoneLabels[entry.zone]} —{' '}
-                                {pickText(company.shortName, lang)}
+
+                              <div className="h-2 w-full rounded-[6px] bg-fern-100 overflow-hidden">
+                                <div
+                                  className="h-full rounded-[6px] bg-fern-700"
+                                  style={{ width: `${pct}%` }}
+                                />
                               </div>
                             </div>
-                            <span className="rounded-[6px] bg-fern-100 text-fern-700 px-2.5 py-1 text-xs font-semibold tabular-nums shrink-0">
-                              {formatNumber(entry.shopsAffected, lang)}{' '}
-                              {t.supplierDesk.shopsAffected}
-                            </span>
-                          </div>
-
-                          <div className="h-2 w-full rounded-[6px] bg-fern-100 overflow-hidden">
-                            <div
-                              className="h-full rounded-[6px] bg-fern-700"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                          );
+                        })}
+                      </div>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
               </div>
             )}
 
@@ -438,25 +594,48 @@ export function SupplierDetailDrawer({
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
-                          className={`w-6 h-6 rounded-[6px] border flex items-center justify-center shrink-0 transition-colors ${
+                          className={`w-6 h-6 rounded-[6px] border flex items-center justify-center shrink-0 transition-colors duration-200 ${
                             stop.done
                               ? 'bg-fern-900 border-fern-900 text-white'
                               : 'bg-surface border-fern-300 text-transparent'
                           }`}
                         >
-                          <Check className="w-3.5 h-3.5" />
+                          <motion.span
+                            initial={false}
+                            animate={{
+                              scale: stop.done ? 1 : 0.65,
+                              opacity: stop.done ? 1 : 0,
+                            }}
+                            transition={{ duration: 0.16 }}
+                            className="inline-flex"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                          </motion.span>
                         </span>
 
                         <div className="min-w-0">
-                          <div
-                            className={`text-sm font-semibold truncate ${
-                              stop.done
-                                ? 'text-fern-700 line-through'
-                                : 'text-fern-950'
-                            }`}
-                          >
-                            {pickText(stop.shopName, lang)}
-                          </div>
+                          <span className="relative inline-block max-w-full align-middle">
+                            <span
+                              className={`block text-sm font-semibold truncate transition-colors duration-200 ${
+                                stop.done ? 'text-fern-700' : 'text-fern-950'
+                              }`}
+                            >
+                              {pickText(stop.shopName, lang)}
+                            </span>
+                            <motion.span
+                              aria-hidden="true"
+                              initial={false}
+                              animate={{
+                                scaleX: stop.done ? 1 : 0,
+                                opacity: stop.done ? 1 : 0,
+                              }}
+                              transition={{
+                                duration: 0.24,
+                                ease: [0.22, 1, 0.36, 1],
+                              }}
+                              className="pointer-events-none absolute left-0 right-0 top-1/2 h-[1.5px] -translate-y-1/2 origin-left rounded-full bg-fern-700/80"
+                            />
+                          </span>
                           <div className="flex items-center gap-1.5 text-xs text-ink-muted mt-0.5">
                             <MapPin className="w-3 h-3 text-fern-500 shrink-0" />
                             <span>

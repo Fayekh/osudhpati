@@ -291,11 +291,11 @@ export const bn: Dictionary = {
     whatItTreats: 'কীসের জন্য',
     storageGuidance: 'সংরক্ষণ ও নিয়ম',
     precautionsTitle: 'সতর্কতা',
-    sameGenericTitle: 'একই জেনেরিকের বিকল্প',
+    sameGenericTitle: 'বিকল্প ওষুধ',
     unitPriceBanner: 'প্রতি পিস',
     stripPriceBanner: 'পাতার দাম',
     tapForDetails: 'বিস্তারিত ও বিকল্প দেখুন',
-    nearbyPharmacy: 'কাছের ফার্মেসি',
+    nearbyPharmacy: 'আশেপাশে দেখুন',
   },
   gate: {
     heading: 'ফার্মেসি মোড বাছুন',
